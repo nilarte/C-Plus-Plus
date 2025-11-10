@@ -65,29 +65,32 @@ static void InsertionSort(std::array<T, N> *A, size_t start, size_t end) {
  */
 template <typename T, size_t N>
 static void merge(std::array<T, N> *array, size_t min, size_t max, size_t mid) {
-    size_t firstIndex = min;
-    size_t secondIndex = mid + 1;
-
     auto ptr = array->data();
-    std::array<T, N + 1> tempArray{0};
+    std::array<T, N> tempArray{};
 
-    // While there are elements in the left or right runs
-    for (size_t index = min; index <= max; index++) {
-        // If left run head exists and is <= existing right run head.
-        if (firstIndex <= mid &&
-            (secondIndex > max || ptr[firstIndex] <= ptr[secondIndex])) {
-            tempArray[index] = ptr[firstIndex];
-            firstIndex++;
+    size_t left_index = min;
+    size_t right_index = mid;
+    size_t dest_index = min;
+
+    while (left_index < mid && right_index < max) {
+        if (ptr[left_index] <= ptr[right_index]) {
+            tempArray[dest_index++] = ptr[left_index++];
         } else {
-            tempArray[index] = ptr[secondIndex];
-            secondIndex++;
+            tempArray[dest_index++] = ptr[right_index++];
         }
     }
 
-    // transfer to the initial array
-    memcpy(ptr + min, tempArray.data() + min, (max - min) * sizeof(T));
-    //  for (int index = min; index <= max; index++) ptr[index] =
-    //  tempArray[index];
+    while (left_index < mid) {
+        tempArray[dest_index++] = ptr[left_index++];
+    }
+
+    while (right_index < max) {
+        tempArray[dest_index++] = ptr[right_index++];
+    }
+
+    for (size_t index = min; index < max; ++index) {
+        ptr[index] = tempArray[index];
+    }
 }
 
 /**
@@ -107,19 +110,26 @@ template <typename T, size_t N>
 void mergeSort(std::array<T, N> *array, size_t min, size_t max,
                size_t threshold) {
     // prerequisite
-    if ((max - min) <= threshold) {
-        InsertionSort(array, min, max);
-    } else {
-        // get the middle point
-        size_t mid = (max + min) >> 1;
+    const size_t length = max - min;
 
-        // apply merge sort to both parts of this
-        mergeSort(array, min, mid, threshold);
-        mergeSort(array, mid, max, threshold);
-
-        // and finally merge all that sorted stuff
-        merge(array, min, max, mid);
+    if (length <= 1) {
+        return;
     }
+
+    if (length <= threshold) {
+        InsertionSort(array, min, max);
+        return;
+    }
+
+    // get the middle point
+    size_t mid = (max + min) >> 1;
+
+    // apply merge sort to both parts of this
+    mergeSort(array, min, mid, threshold);
+    mergeSort(array, mid, max, threshold);
+
+    // and finally merge all that sorted stuff
+    merge(array, min, max, mid);
 }
 
 }  // namespace merge_insertion
